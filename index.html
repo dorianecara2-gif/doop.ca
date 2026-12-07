@@ -282,6 +282,12 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
 .igc .av i{width:34px;height:11px;background:var(--lime);-webkit-mask:url(img/logo.webp) center/contain no-repeat;mask:url(img/logo.webp) center/contain no-repeat}
 .col{display:grid;gap:10px}
 .ok{color:var(--lime);font-size:13px;margin:0 0 10px}
+.pr{border:1px solid #ffffff2a;padding:14px;display:grid;gap:10px}
+.pr-t{margin:0;color:#fff;font-size:13px}
+.pr-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pr label{display:grid;gap:5px;font-size:12px;color:#ffffffa0;margin:0}
+.pr select{font:500 14px "DM Mono",monospace;min-height:44px;padding:0 10px;background:#0f100d;color:#fff;border:1.5px solid #ffffff88;border-radius:0;text-transform:uppercase}
+.pr-zip{font-size:12px;color:var(--lime);text-align:center}
 .demo{border:1px dashed #ebff7988;color:#ebff79;padding:10px 12px;font-size:12px;margin-top:18px}
 </style>
 <section class="gate" id="acces" role="dialog" aria-modal="true" aria-labelledby="gT">
@@ -404,7 +410,7 @@ const CONFIG = {
         ["format", "format", "PDF", "PDF"],
         ["versions", "sizes", "sacs de 20, 25 et 30 L", "20, 25 and 30 L bags"],
         ["matière", "material", "sac de course recyclé", "recycled race bag"],
-        ["inclus", "included", "patron + instructions de montage", "pattern + sewing instructions"],
+        ["inclus", "included", "patron à imprimer (Lettre, A4, A0) + instructions", "printable pattern (Letter, A4, A0) + instructions"],
         ["langue", "language", "français", "English"],
         ["prix", "price", "gratuit", "free"]
       ],
@@ -413,6 +419,13 @@ const CONFIG = {
                ["img/ig/trousse2.webp", "ouverte", "open", "Trousse ouverte avec la pochette porte-dossard en fenêtre et une poche filet remplie de ravito", "Open kit with the bib pocket as a window and a mesh pocket full of race food"]],
       file: "files/trousse-race-bag-instructions.pdf",   /* lien du PDF */
       file_en: "files/trousse-race-bag-instructions-en.pdf",
+      /* patron à imprimer : une version par taille de sac et par format de papier */
+      printable: {
+        sizes: ["20", "25", "30"], defaultSize: "30",
+        formats: [["lettre", "Lettre", "Letter"], ["A4", "A4", "A4"], ["A0", "A0 (imprimerie)", "A0 (print shop)"]],
+        path: "files/patron/patron-race-bag-{size}L-{format}.pdf",
+        zip: "files/patrons-trousse-race-bag.zip"
+      },
     },
     {
       code: "002",
@@ -613,13 +626,31 @@ if (document.documentElement.classList.contains("anim")) {
 
 
 
+function printableBlock(P, i){
+  const en = LANG === "en", pr = P.printable;
+  return `<div class="pr" data-i="${i}">
+    <p class="pr-t">${esc(P.name)} · ${en ? "printable pattern" : "patron à imprimer"}</p>
+    <div class="pr-row">
+      <label>${en ? "bag size" : "taille du sac"}<select class="pr-size">${pr.sizes.map(sz => `<option value="${esc(sz)}"${sz === pr.defaultSize ? " selected" : ""}>${esc(sz)} L</option>`).join("")}</select></label>
+      <label>${en ? "paper" : "papier"}<select class="pr-fmt">${pr.formats.map(f => `<option value="${esc(f[0])}">${esc(en ? f[2] : f[1])}</option>`).join("")}</select></label>
+    </div>
+    <a class="btn lime" href="#" target="_blank" rel="noopener"><span>${en ? "download the pattern" : "télécharger le patron"}</span><span>↓</span></a>
+    <a class="pr-zip" href="${esc(pr.zip)}">${en ? "or every size and format (.zip)" : "ou toutes les tailles et formats (.zip)"}</a>
+  </div>`;
+}
 function show(n){
   ["s1","s2","s3"].forEach((s,i) => $(s).classList.toggle("on", i === n - 1));
   ["p1","p2","p3"].forEach((s,i) => $(s).classList.toggle("on", i < n));
   if (n === 3) {
     $("dls").innerHTML = CONFIG.patterns.map(P => P.file
-      ? `<a class="btn lime" href="${esc(LANG === "en" && P.file_en ? P.file_en : P.file)}" target="_blank" rel="noopener"><span>${esc(P.name)} · pdf${LANG === "en" && P.file_en ? " (EN)" : ""}</span><span>↓</span></a>`
-      : `<span class="btn line" aria-disabled="true"><span>${esc(P.name)} · ${t("soon")}</span><span>…</span></span>`).join("");
+      ? `<a class="btn lime" href="${esc(LANG === "en" && P.file_en ? P.file_en : P.file)}" target="_blank" rel="noopener"><span>${esc(P.name)} · ${LANG === "en" ? "instructions pdf" : "instructions pdf"}${LANG === "en" && P.file_en ? " (EN)" : ""}</span><span>↓</span></a>`
+      : `<span class="btn line" aria-disabled="true"><span>${esc(P.name)} · ${t("soon")}</span><span>…</span></span>`).join("")
+      + CONFIG.patterns.map((P, i) => P.printable ? printableBlock(P, i) : "").join("");
+    document.querySelectorAll(".pr").forEach(box => {
+      const P = CONFIG.patterns[+box.dataset.i], a = box.querySelector("a.btn");
+      const upd = () => { a.href = P.printable.path.replace("{size}", box.querySelector(".pr-size").value).replace("{format}", box.querySelector(".pr-fmt").value); };
+      box.querySelectorAll("select").forEach(sel => sel.addEventListener("change", upd)); upd();
+    });
   }
 }
 setLang(LANG);
