@@ -143,30 +143,33 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
 .ciseaux{position:absolute;top:-33px;left:12%;font-size:20px;color:#fff;background:transparent;line-height:1}
 @media(max-width:900px){.grain,.pli{display:none}}
 @media(max-width:600px){.cut .o3{inset:-14px}.cut .o2{inset:-7px}.cut .n{display:none}.ciseaux{top:-27px}}
-/* animation d'apparition du hero */
-@keyframes draw{from{clip-path:inset(0 100% 100% 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes drawv{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(-20px -20px -20px -20px)}}
+/* animation d'apparition du hero : le panneau s'ouvre comme la couture du chargement,
+   les contours se tracent tout autour, puis le logo est « brodé » de gauche à droite */
+@property --sweep{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes seam{from{clip-path:inset(50% -120px 50% -120px)}to{clip-path:inset(-120px -120px -120px -120px)}}
+@keyframes trace{from{--sweep:0deg}to{--sweep:361deg}}
+@keyframes embroider{from{clip-path:inset(-10% 100% -10% 0);transform:scale(.96)}to{clip-path:inset(-10% -2% -10% 0);transform:none}}
+@keyframes lineUp{from{clip-path:inset(0 0 100% 0);transform:translateY(55%)}to{clip-path:inset(-40% -60% -40% -60%);transform:none}}
 @keyframes pop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
-@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes drop{0%{opacity:0;transform:translateY(-40px) rotate(-4deg) scale(1.08)}70%{opacity:1;transform:translateY(4px) rotate(.5deg)}to{opacity:1;transform:none}}
-@keyframes snip{0%{opacity:0;transform:translateX(-140px) rotate(0)}20%{opacity:1}50%{transform:translateX(-70px) rotate(-14deg)}75%{transform:translateX(-30px) rotate(0)}to{opacity:1;transform:none}}
-@keyframes pliIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
-.panel{animation:fade .8s ease both}
-.cut .o1{animation:draw 1s cubic-bezier(.7,0,.2,1) .2s both}
-.cut .o2{animation:draw 1s cubic-bezier(.7,0,.2,1) .4s both}
-.cut .o3{animation:draw 1s cubic-bezier(.7,0,.2,1) .6s both}
-.cut .n{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
-.cut .nt{animation-delay:1.1s}.cut .nr{animation-delay:1.2s}.cut .nb{animation-delay:1.3s}.cut .nl{animation-delay:1.4s}
-.ciseaux{animation:snip 1.4s ease-out .3s both}
-.grain{animation:drawv .9s cubic-bezier(.7,0,.2,1) 1.2s both}
-.pli{animation:pliIn .7s ease-out 1.4s both}
-.brode{animation:drop 1s cubic-bezier(.2,.8,.2,1) .5s both}
-.rows span{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
-.rows span:nth-child(1){animation-delay:.8s}.rows span:nth-child(2){animation-delay:.88s}.rows span:nth-child(3){animation-delay:.96s}
-.rows span:nth-child(4){animation-delay:1.04s}.rows span:nth-child(5){animation-delay:1.12s}.rows span:nth-child(6){animation-delay:1.2s}
-.panel p{animation:rise .7s ease-out 1.35s both}.panel p.en{animation-delay:1.5s}
-.panel .btn{animation:rise .7s ease-out 1.65s both}
+@keyframes growV{from{clip-path:inset(50% -20px 50% -20px)}to{clip-path:inset(-20px -20px -20px -20px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes snip{0%{opacity:0;left:-6%;transform:rotate(0)}15%{opacity:1}35%{transform:rotate(-16deg)}50%{transform:rotate(0)}65%{transform:rotate(-16deg)}80%{transform:rotate(0)}100%{opacity:1;left:12%;transform:rotate(0)}}
+.panel{animation:seam .95s cubic-bezier(.7,0,.2,1) both}
+.cut .o1,.cut .o2,.cut .o3{-webkit-mask:conic-gradient(from -45deg,#000 var(--sweep),transparent 0);mask:conic-gradient(from -45deg,#000 var(--sweep),transparent 0);animation:trace 1.3s cubic-bezier(.6,0,.3,1) both}
+.cut .o1{animation-delay:.35s}.cut .o2{animation-delay:.5s}.cut .o3{animation-delay:.65s}
+.ciseaux{animation:snip 1.5s ease-in-out .3s both}
+.brode{animation:embroider 1.1s cubic-bezier(.55,0,.25,1) .55s both}
+.rows span{animation:lineUp .75s cubic-bezier(.2,.8,.2,1) both}
+.rows span:nth-child(1),.rows span:nth-child(2){animation-delay:1s}
+.rows span:nth-child(3),.rows span:nth-child(4){animation-delay:1.1s}
+.rows span:nth-child(5),.rows span:nth-child(6){animation-delay:1.2s}
+.cut .n{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.cut .nt{animation-delay:1.35s}.cut .nr{animation-delay:1.45s}.cut .nb{animation-delay:1.55s}.cut .nl{animation-delay:1.65s}
+.grain{animation:growV 1s cubic-bezier(.7,0,.2,1) 1.4s both}
+.pli{animation:slideIn .7s cubic-bezier(.2,.8,.2,1) 1.55s both}
+.panel p{animation:rise .7s ease-out 1.45s both}.panel p.en{animation-delay:1.6s}
+.panel .btn{animation:rise .7s ease-out 1.8s both}
 .brode{position:relative;display:block;width:100%;height:auto;margin:0 0 18px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
 .rows{display:grid;grid-template-columns:auto auto;justify-content:space-between;column-gap:20px;font:400 clamp(38px,7.4vw,72px)/.95 "Cossette Titre","Arial Narrow",sans-serif;letter-spacing:-.02em}
 .rows span:nth-child(even){text-align:right}
