@@ -153,10 +153,10 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
 .ciseaux{position:absolute;top:-33px;left:12%;font-size:20px;color:#fff;background:transparent;line-height:1}
 @media(max-width:900px){.grain,.pli{display:none}}
 @media(max-width:600px){.cut .o3{inset:-14px}.cut .o2{inset:-7px}.cut .n{display:none}.ciseaux{top:-27px}}
-/* animation d'apparition du hero : le panneau s'ouvre comme la couture du chargement,
-   les contours se tracent tout autour, puis le logo est « brodé » de gauche à droite */
+/* animation d'apparition du hero : le panneau est déjà là, les contours se tracent tout autour,
+   le logo est « brodé » de gauche à droite et le texte se décode comme une transmission */
 @property --sweep{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes seam{from{clip-path:inset(50% -120px 50% -120px)}to{clip-path:inset(-120px -120px -120px -120px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes trace{from{--sweep:0deg}to{--sweep:361deg}}
 @keyframes embroider{from{clip-path:inset(-10% 100% -10% 0);transform:scale(.96)}to{clip-path:inset(-10% -2% -10% 0);transform:none}}
 @keyframes lineUp{from{clip-path:inset(0 0 100% 0);transform:translateY(55%)}to{clip-path:inset(-40% -60% -40% -60%);transform:none}}
@@ -165,20 +165,16 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
 @keyframes slideIn{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes snip{0%{opacity:0;left:-6%;transform:rotate(0)}15%{opacity:1}35%{transform:rotate(-16deg)}50%{transform:rotate(0)}65%{transform:rotate(-16deg)}80%{transform:rotate(0)}100%{opacity:1;left:12%;transform:rotate(0)}}
-.panel{animation:seam .95s cubic-bezier(.7,0,.2,1) both}
+.panel{animation:fadeIn .5s ease both}
+.dw{display:inline-block;white-space:nowrap}.dc{display:inline-block;overflow:hidden;text-align:center;vertical-align:bottom}
 .cut .o1,.cut .o2,.cut .o3{-webkit-mask:conic-gradient(from -45deg,#000 var(--sweep),transparent 0);mask:conic-gradient(from -45deg,#000 var(--sweep),transparent 0);animation:trace 1.3s cubic-bezier(.6,0,.3,1) both}
 .cut .o1{animation-delay:.35s}.cut .o2{animation-delay:.5s}.cut .o3{animation-delay:.65s}
 .ciseaux{animation:snip 1.5s ease-in-out .3s both}
 .brode{animation:embroider 1.1s cubic-bezier(.55,0,.25,1) .55s both}
-.rows span{animation:lineUp .75s cubic-bezier(.2,.8,.2,1) both}
-.rows span:nth-child(1),.rows span:nth-child(2){animation-delay:1s}
-.rows span:nth-child(3),.rows span:nth-child(4){animation-delay:1.1s}
-.rows span:nth-child(5),.rows span:nth-child(6){animation-delay:1.2s}
 .cut .n{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
 .cut .nt{animation-delay:1.35s}.cut .nr{animation-delay:1.45s}.cut .nb{animation-delay:1.55s}.cut .nl{animation-delay:1.65s}
 .grain{animation:growV 1s cubic-bezier(.7,0,.2,1) 1.4s both}
 .pli{animation:slideIn .7s cubic-bezier(.2,.8,.2,1) 1.55s both}
-.panel p{animation:rise .7s ease-out 1.45s both}.panel p.en{animation-delay:1.6s}
 .panel .btn{animation:rise .7s ease-out 1.8s both}
 .brode{position:relative;display:block;width:100%;height:auto;margin:0 0 18px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
 .rows{display:grid;grid-template-columns:auto auto;justify-content:space-between;column-gap:20px;font:400 clamp(38px,7.4vw,72px)/.95 "Cossette Titre","Arial Narrow",sans-serif;letter-spacing:-.02em}
@@ -449,6 +445,48 @@ const store = {
   set(k,v){ try { localStorage.setItem("doop_" + k, JSON.stringify(v)); } catch(e){} }
 };
 
+/* ---------- texte qui se décode (accueil) ----------
+   chaque lettre garde la largeur de la lettre finale : la mise en page ne bouge pas pendant le décodage */
+function decode(el, delay, dur){
+  const html = el.innerHTML, lang0 = LANG;
+  const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/[]_";
+  const walk = n => [...n.childNodes].forEach(c => {
+    if (c.nodeType === 3) {
+      const f = document.createDocumentFragment();
+      c.data.split(/(\s+)/).forEach(w => {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { f.append(w); return; }
+        const word = document.createElement("span"); word.className = "dw";
+        [...w].forEach(ch => { const k = document.createElement("span"); k.className = "dc"; k.textContent = ch; k.dataset.c = ch; word.append(k); });
+        f.append(word);
+      });
+      c.replaceWith(f);
+    } else if (c.nodeType === 1) walk(c);
+  });
+  walk(el);
+  const chars = [...el.querySelectorAll(".dc")];
+  chars.forEach(k => { k.style.width = k.getBoundingClientRect().width + "px"; k.style.opacity = 0; });
+  const n = chars.length, t0 = performance.now() + delay * 1000, D = dur * 1000;
+  const frame = now => {
+    if (LANG !== lang0) return;
+    let done = true;
+    chars.forEach((k, i) => {
+      const ti = t0 + (i / n) * D * 0.75, flick = D * 0.25;
+      if (now < ti - flick) { done = false; return; }
+      if (now < ti) { k.style.opacity = 1; k.textContent = glyphs[(Math.random() * glyphs.length) | 0]; done = false; return; }
+      if (k.textContent !== k.dataset.c) { k.textContent = k.dataset.c; k.style.opacity = 1; }
+    });
+    if (!done) requestAnimationFrame(frame); else el.innerHTML = html;
+  };
+  requestAnimationFrame(frame);
+}
+function heroDecode(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  [...document.querySelectorAll(".hero .rows span")].forEach((el, i) => decode(el, 0.75 + i * 0.07, 0.7));
+  decode(document.querySelector(".hero .panel p:not(.en)"), 1.15, 1.1);
+  decode(document.querySelector(".hero .panel p.en"), 1.35, 0.9);
+}
+
 /* ---------- langue (FR / EN) ---------- */
 const UI = {
   fr: { file: "fichier_", free: "patron gratuit", status: "statut : disponible", get: "&gt; recevoir ce patron", forp: "patron : ",
@@ -580,6 +618,7 @@ function show(n){
   }
 }
 setLang(LANG);
+{ const go = () => document.documentElement.classList.contains("ready") ? heroDecode() : setTimeout(go, 50); go(); }
 const st = store.get("steps") || {};
 show(st.email && st.followed ? 3 : st.email ? 2 : 1);
 
