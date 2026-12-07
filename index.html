@@ -63,7 +63,7 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
   <div class="half bot"></div>
   <div class="seam" id="seam"></div>
   <span class="needle" id="needle"></span>
-  <div class="lab"><span>Couture du patron en cours…</span><span>DOOP studio</span></div>
+  <div class="lab"><span data-en="Sewing your pattern…">Couture du patron en cours…</span><span>DOOP studio</span></div>
   <span class="snip">✂</span>
 </div>
 <script>
@@ -102,8 +102,15 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
 .mtop{display:flex;position:sticky;top:0;z-index:5;gap:16px;overflow-x:auto;padding:12px 16px;background:var(--frame);font-size:13px;border-bottom:1px solid #ffffff22}
 .mtop a{text-decoration:none;flex:none}}
 </style>
-<nav class="mtop"><a href="#patron">patron</a><a href="#archives">archives</a><a href="#faq">faq</a><a class="ig-link" href="https://www.instagram.com/doop.ca/">instagram ↗</a></nav>
-<nav class="side" aria-label="Sections"><a href="#patron">patron</a><a href="#archives">archives</a><a href="#faq">faq</a><a class="ig-link" href="https://www.instagram.com/doop.ca/">insta</a></nav>
+<style>
+.lang{position:fixed;top:14px;right:14px;z-index:7;display:flex;background:#1d1e19d9;backdrop-filter:blur(6px);border-radius:999px;padding:3px;font:500 12px/1 "DM Mono",monospace}
+.lang button{border:0;background:transparent;color:#fff;font:inherit;min-width:40px;min-height:34px;border-radius:999px;cursor:pointer;text-transform:uppercase}
+.lang button[aria-pressed="true"]{background:var(--lime);color:var(--ink)}
+@media(max-width:900px){.lang{top:6px;right:8px}.mtop{padding-right:104px}}
+</style>
+<div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+<nav class="mtop"><a href="#patron" data-en="patterns">patron</a><a href="#archives" data-en="archive">archives</a><a href="#faq">faq</a><a class="ig-link" href="https://www.instagram.com/doop.ca/">instagram ↗</a></nav>
+<nav class="side" aria-label="Sections"><a href="#patron" data-en="patterns">patron</a><a href="#archives" data-en="archive">archives</a><a href="#faq">faq</a><a class="ig-link" href="https://www.instagram.com/doop.ca/">insta</a></nav>
 
 <style>
 .hero{min-height:100svh;display:grid;place-items:center;padding:56px max(5vw,16px);position:relative;overflow:hidden;background:
@@ -182,15 +189,15 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
   <div class="panel">
     <div class="cut" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i>
       <b class="n nt"></b><b class="n nb"></b><b class="n nl"></b><b class="n nr"></b>
-      <span class="grain"><em>Droit fil</em></span>
-      <span class="pli"><em>Au pli</em></span>
+      <span class="grain"><em data-en="Grain line">Droit fil</em></span>
+      <span class="pli"><em data-en="On the fold">Au pli</em></span>
       <span class="ciseaux">✂</span>
     </div>
     <img class="brode" src="img/logo-brode.webp" alt="DOOP studio" width="1200" height="374">
-    <div class="rows"><span>patrons<sup>[x2]</sup></span><span>studio</span><span>couture</span><span>outdoor</span><span>upcycling</span><span>2026</span></div>
-    <p>À toi qui reçois ce fichier : ici, on transforme le matos de course qui dort au fond des placards en objets utiles. Sacs de dépôt, sacs à chaussures, dossards. Deux patrons pour commencer, gratuits pour l'instant.</p>
-    <p class="en">sewing patterns for trail runners and outdoor people. old race gear, cut and sewn into something new. free to download, for now.</p>
-    <a class="btn lime" href="#patron">&gt; voir les patrons</a>
+    <div class="rows"><span data-en="patterns&lt;sup&gt;[x2]&lt;/sup&gt;">patrons<sup>[x2]</sup></span><span>studio</span><span data-en="sewing">couture</span><span>outdoor</span><span>upcycling</span><span>2026</span></div>
+    <p data-en="To whoever receives this file: here, the race gear sleeping at the back of the closet becomes something useful. Drop bags, shoe bags, race bibs. Two patterns to start, free for now.">À toi qui reçois ce fichier : ici, on transforme le matos de course qui dort au fond des placards en objets utiles. Sacs de dépôt, sacs à chaussures, dossards. Deux patrons pour commencer, gratuits pour l'instant.</p>
+    <p class="en" data-en="patrons de couture pour les coureurs de trail et les gens du dehors. du vieux matos de course, coupé et cousu en quelque chose de neuf. gratuits, pour l'instant.">sewing patterns for trail runners and outdoor people. old race gear, cut and sewn into something new. free to download, for now.</p>
+    <a class="btn lime" href="#patron" data-en="&amp;gt; see the patterns">&gt; voir les patrons</a>
   </div>
 </header>
 
@@ -288,31 +295,32 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
       <p hidden><label>Ne pas remplir : <input name="bot-field"></label></p>
       <input type="hidden" name="patrons" id="f-patrons">
       <input type="hidden" name="date" id="f-date">
-      <h3 id="gT">&gt; étape 1 / 2</h3>
-      <p class="sub">Entre ton courriel pour débloquer les deux patrons et être prévenu·e des prochains.</p>
-      <label for="email">courriel / email</label>
+      <input type="hidden" name="langue" id="f-lang">
+      <h3 id="gT" data-en="&amp;gt; step 1 / 2">&gt; étape 1 / 2</h3>
+      <p class="sub" data-en="Enter your email to unlock both patterns and hear about the next ones.">Entre ton courriel pour débloquer les deux patrons et être prévenu·e des prochains.</p>
+      <label for="email" data-en="email / courriel">courriel / email</label>
       <input type="email" id="email" name="email" autocomplete="email" placeholder="toi@exemple.com" required>
-      <label class="chk"><input type="checkbox" id="consent" name="consentement" value="oui"> J'accepte de recevoir des courriels de DOOP studio (nouveaux patrons, tutos). Je peux me désabonner à tout moment.</label>
-      <button class="btn lime" type="submit" id="s1btn"><span>continuer</span><span>→</span></button>
+      <label class="chk"><input type="checkbox" id="consent" name="consentement" value="oui"> <span data-en="I agree to receive emails from DOOP studio (new patterns, tutorials). I can unsubscribe at any time.">J'accepte de recevoir des courriels de DOOP studio (nouveaux patrons, tutos). Je peux me désabonner à tout moment.</span></label>
+      <button class="btn lime" type="submit" id="s1btn"><span data-en="continue">continuer</span><span>→</span></button>
       <p class="err" id="err1" role="alert"></p>
     </form>
     <div class="step" id="s2">
-      <p class="ok">courriel reçu ✓</p>
-      <h3>&gt; étape 2 / 2</h3>
-      <p class="sub">Abonne-toi à @doop.ca sur Instagram, puis reviens confirmer.</p>
-      <div class="igc"><div class="av"><i></i></div><div><b style="color:#fff">@doop.ca</b><br><span style="font-size:13px;color:#ffffffa0">couture outdoor &amp; upcycling</span></div></div>
+      <p class="ok" data-en="email received ✓">courriel reçu ✓</p>
+      <h3 data-en="&amp;gt; step 2 / 2">&gt; étape 2 / 2</h3>
+      <p class="sub" data-en="Follow @doop.ca on Instagram, then come back to confirm.">Abonne-toi à @doop.ca sur Instagram, puis reviens confirmer.</p>
+      <div class="igc"><div class="av"><i></i></div><div><b style="color:#fff">@doop.ca</b><br><span style="font-size:13px;color:#ffffffa0" data-en="outdoor sewing &amp;amp; upcycling">couture outdoor &amp; upcycling</span></div></div>
       <div class="col">
-        <a class="btn lime" id="follow" href="https://www.instagram.com/doop.ca/" target="_blank" rel="noopener"><span>s'abonner sur instagram</span><span>↗</span></a>
-        <button class="btn line" id="followed" disabled><span>c'est fait, je suis abonné·e</span><span>✓</span></button>
+        <a class="btn lime" id="follow" href="https://www.instagram.com/doop.ca/" target="_blank" rel="noopener"><span data-en="follow on instagram">s'abonner sur instagram</span><span>↗</span></a>
+        <button class="btn line" id="followed" disabled><span data-en="done, I'm following">c'est fait, je suis abonné·e</span><span>✓</span></button>
       </div>
     </div>
     <div class="step" id="s3">
-      <p class="ok">transmission complète — 100%</p>
-      <h3>&gt; fichiers débloqués</h3>
-      <p class="sub">Tague @doop.ca quand tu les couds, j'adore voir vos versions.</p>
+      <p class="ok" data-en="transmission complete — 100%">transmission complète — 100%</p>
+      <h3 data-en="&amp;gt; files unlocked">&gt; fichiers débloqués</h3>
+      <p class="sub" data-en="Tag @doop.ca when you sew them, I love seeing your versions.">Tague @doop.ca quand tu les couds, j'adore voir vos versions.</p>
       <div class="col" id="dls"></div>
     </div>
-    <div class="demo" id="demo" hidden>mode démo : aucun formulaire branché, les adresses ne sont pas enregistrées.</div>
+    <div class="demo" id="demo" hidden data-en="demo mode: no form connected, emails are not saved.">mode démo : aucun formulaire branché, les adresses ne sont pas enregistrées.</div>
   </div>
 </section>
 
@@ -337,8 +345,8 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
 </style>
 <section class="arch" id="archives">
   <div class="top">
-    <h2><small>[ archives / archived objects ]</small>Objets archivés</h2>
-    <p>Fragments récents de l'atelier, publiés sur @doop.ca. Chaque objet a eu une première vie sur une ligne de départ.</p>
+    <h2><small>[ archives / archived objects ]</small><span data-en="Archived objects">Objets archivés</span></h2>
+    <p data-en="Recent fragments from the studio, posted on @doop.ca. Every object had a first life on a start line.">Fragments récents de l'atelier, publiés sur @doop.ca. Chaque objet a eu une première vie sur une ligne de départ.</p>
   </div>
   <div class="agrid" id="agrid"></div>
 </section>
@@ -360,10 +368,10 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
 </style>
 <section class="faq" id="faq"><div class="w">
   <h2>Questions / FAQ</h2>
-  <details><summary><span>Q.01</span>C'est vraiment gratuit ?</summary><p>Oui. Pour l'instant, les patrons sont gratuits. En échange : ton courriel et un abonnement à <a class="ig-link" href="https://www.instagram.com/doop.ca/">@doop.ca</a>.</p></details>
-  <details><summary><span>Q.02</span>À quoi sert mon courriel ?</summary><p>À te prévenir quand un nouveau patron sort. Pas de spam, et un lien de désabonnement dans chaque courriel.</p></details>
-  <details><summary><span>Q.03</span>Je bloque pendant la couture, je fais quoi ?</summary><p>Écris-moi en message privé sur Instagram. Et si tu partages ta version, tague @doop.ca.</p></details>
-  <details><summary><span>Q.04</span>Je peux partager le fichier ?</summary><p>Les patrons sont pour un usage personnel. Si une amie le veut, envoie-lui plutôt le lien de ce site.</p></details>
+  <details><summary><span>Q.01</span><b style="font-weight:400" data-en="Is it really free?">C'est vraiment gratuit ?</b></summary><p data-en="Yes. For now, the patterns are free. In exchange: your email and a follow on &lt;a class=&quot;ig-link&quot; href=&quot;https://www.instagram.com/doop.ca/&quot;&gt;@doop.ca&lt;/a&gt;.">Oui. Pour l'instant, les patrons sont gratuits. En échange : ton courriel et un abonnement à <a class="ig-link" href="https://www.instagram.com/doop.ca/">@doop.ca</a>.</p></details>
+  <details><summary><span>Q.02</span><b style="font-weight:400" data-en="What is my email for?">À quoi sert mon courriel ?</b></summary><p data-en="To let you know when a new pattern comes out. No spam, and an unsubscribe link in every email.">À te prévenir quand un nouveau patron sort. Pas de spam, et un lien de désabonnement dans chaque courriel.</p></details>
+  <details><summary><span>Q.03</span><b style="font-weight:400" data-en="Stuck while sewing, what do I do?">Je bloque pendant la couture, je fais quoi ?</b></summary><p data-en="Send me a DM on Instagram. And if you share your version, tag @doop.ca.">Écris-moi en message privé sur Instagram. Et si tu partages ta version, tague @doop.ca.</p></details>
+  <details><summary><span>Q.04</span><b style="font-weight:400" data-en="Can I share the file?">Je peux partager le fichier ?</b></summary><p data-en="The patterns are for personal use. If a friend wants one, send them the link to this site instead.">Les patrons sont pour un usage personnel. Si une amie le veut, envoie-lui plutôt le lien de ce site.</p></details>
 </div></section>
 
 <style>
@@ -372,7 +380,7 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
 .foot b{color:var(--lime);font-weight:500}
 </style>
 <footer class="foot">
-  <span><b>[ à coudre avec soin ]</b> · patrons pour usage personnel</span>
+  <span data-en="&lt;b&gt;[ sew with care ]&lt;/b&gt; · patterns for personal use"><b>[ à coudre avec soin ]</b> · patrons pour usage personnel</span>
   <span>© DOOP studio · <a class="ig-link" href="https://www.instagram.com/doop.ca/">@doop.ca ↗</a></span>
 </footer>
 
@@ -389,37 +397,42 @@ const CONFIG = {
       code: "001",
       name: "Trousse Race Bag",
       desc: "Une trousse roulée pour le ravito ou la toilette, cousue dans un vieux sac de course (drop bag). La fenêtre, c'est la pochette porte-dossard du sac.",
+      desc_en: "A roll-up kit for race-day fuel or toiletries, sewn from an old race drop bag. The window is the bag's bib pocket.",
+      /* [libellé FR, libellé EN, valeur FR, valeur EN] */
       data: [
-        ["format", "format", "PDF"],
-        ["versions", "sizes", "sacs de 20, 25 et 30 L"],
-        ["matière", "material", "sac de course recyclé"],
-        ["inclus", "included", "patron + instructions de montage"],
-        ["prix", "price", "gratuit"]
+        ["format", "format", "PDF", "PDF"],
+        ["versions", "sizes", "sacs de 20, 25 et 30 L", "20, 25 and 30 L bags"],
+        ["matière", "material", "sac de course recyclé", "recycled race bag"],
+        ["inclus", "included", "patron + instructions de montage", "pattern + sewing instructions"],
+        ["langue", "language", "français", "French (English coming soon)"],
+        ["prix", "price", "gratuit", "free"]
       ],
-      photos: [["img/ig/trousse.webp", "roulée", "Deux trousses roulées cousues dans des sacs UTMB, fermées par une sangle à boucle"],
-               ["img/ig/trousse2.webp", "ouverte", "Trousse ouverte avec la pochette porte-dossard en fenêtre et une poche filet remplie de ravito"]],
+      /* [image, légende FR, légende EN, texte alternatif FR, texte alternatif EN] */
+      photos: [["img/ig/trousse.webp", "roulée", "rolled", "Deux trousses roulées cousues dans des sacs UTMB, fermées par une sangle à boucle", "Two roll-up kits sewn from UTMB bags, closed with a buckle strap"],
+               ["img/ig/trousse2.webp", "ouverte", "open", "Trousse ouverte avec la pochette porte-dossard en fenêtre et une poche filet remplie de ravito", "Open kit with the bib pocket as a window and a mesh pocket full of race food"]],
       file: "files/trousse-race-bag-instructions.pdf"   /* lien du PDF */
     },
     {
       code: "002",
       name: "Pochette Harricana",
       desc: "Une pochette à coudre en upcyclant un drop bag, ou dans un tissu neuf.",
+      desc_en: "A pouch to sew by upcycling a drop bag, or from new fabric.",
       data: [
-        ["format", "format", "PDF"],
-        ["matière", "material", "drop bag recyclé ou tissu neuf"],
-        ["prix", "price", "gratuit"]
+        ["format", "format", "PDF", "PDF"],
+        ["matière", "material", "drop bag recyclé ou tissu neuf", "recycled drop bag or new fabric"],
+        ["prix", "price", "gratuit", "free"]
       ],
-      photos: [["img/ig/harricana.webp", "drop bag Harricana", "Pochettes bleues cousues dans un sac Ultra-Trail Harricana 125 km, posées dans l'herbe"]],
+      photos: [["img/ig/harricana.webp", "drop bag Harricana", "Harricana drop bag", "Pochettes bleues cousues dans un sac Ultra-Trail Harricana 125 km, posées dans l'herbe", "Blue pouches sewn from an Ultra-Trail Harricana 125 km bag, lying in the grass"]],
       file: ""   /* lien du PDF */
     }
   ],
   archives: [
-    { img: "img/ig/machine.webp",   code: "DP-006", title: "Machine au chalet",       date: "03.12.2026", url: "https://www.instagram.com/doop.ca/reel/DggunXPiJ4_/", alt: "Couture sur une machine Singer dans un chalet" },
-    { img: "img/ig/trousse.webp",   code: "DP-005", title: "Trousse Race Bag · UTMB", date: "29.11.2026", url: "https://www.instagram.com/doop.ca/reel/DgV-QccC-Gz/", alt: "Trousses roulées cousues dans des sacs UTMB" },
-    { img: "img/ig/trousse2.webp",  code: "DP-004", title: "Fenêtre porte-dossard",   date: "22.11.2026", url: "https://www.instagram.com/doop.ca/reel/DgDpcCAi-DV/", alt: "Trousse ouverte avec un dossard dans la fenêtre" },
-    { img: "img/ig/harricana.webp", code: "DP-003", title: "Harricana 125 km",        date: "19.11.2026", url: "https://www.instagram.com/doop.ca/reel/Df7eIIAC1wy/", alt: "Pochettes cousues dans un sac Ultra-Trail Harricana 125 km, posées dans l'herbe" },
-    { img: "img/ig/salomon.webp",   code: "DP-002", title: "All packed",              date: "12.11.2026", url: "https://www.instagram.com/doop.ca/reel/DfqFJy2C-Vz/", alt: "Sacoche écrue avec écusson Salomon et matériel de course sur un tapis de coupe" },
-    { img: "img/ig/norda.webp",     code: "DP-001", title: "Sac à chaussures norda",  date: "10.11.2026", url: "https://www.instagram.com/doop.ca/reel/DfkEsqZiv0f/", alt: "Sacoche portée en bandoulière, faite d'un sac à chaussures norda" }
+    { img: "img/ig/machine.webp",   code: "DP-006", title: "Machine au chalet", title_en: "Sewing machine at the cabin",       date: "03.12.2026", url: "https://www.instagram.com/doop.ca/reel/DggunXPiJ4_/", alt: "Couture sur une machine Singer dans un chalet", alt_en: "Sewing on a Singer machine in a cabin" },
+    { img: "img/ig/trousse.webp",   code: "DP-005", title: "Trousse Race Bag · UTMB", title_en: "Trousse Race Bag · UTMB", date: "29.11.2026", url: "https://www.instagram.com/doop.ca/reel/DgV-QccC-Gz/", alt: "Trousses roulées cousues dans des sacs UTMB", alt_en: "Roll-up kits sewn from UTMB bags" },
+    { img: "img/ig/trousse2.webp",  code: "DP-004", title: "Fenêtre porte-dossard", title_en: "Bib-pocket window",   date: "22.11.2026", url: "https://www.instagram.com/doop.ca/reel/DgDpcCAi-DV/", alt: "Trousse ouverte avec un dossard dans la fenêtre", alt_en: "Open kit with a race bib in the window" },
+    { img: "img/ig/harricana.webp", code: "DP-003", title: "Harricana 125 km", title_en: "Harricana 125 km",        date: "19.11.2026", url: "https://www.instagram.com/doop.ca/reel/Df7eIIAC1wy/", alt: "Pochettes cousues dans un sac Ultra-Trail Harricana 125 km, posées dans l'herbe", alt_en: "Pouches sewn from an Ultra-Trail Harricana 125 km bag, lying in the grass" },
+    { img: "img/ig/salomon.webp",   code: "DP-002", title: "All packed", title_en: "All packed",              date: "12.11.2026", url: "https://www.instagram.com/doop.ca/reel/DfqFJy2C-Vz/", alt: "Sacoche écrue avec écusson Salomon et matériel de course sur un tapis de coupe", alt_en: "Off-white bag with a Salomon patch and race gear on a cutting mat" },
+    { img: "img/ig/norda.webp",     code: "DP-001", title: "Sac à chaussures norda", title_en: "norda shoe bag",  date: "10.11.2026", url: "https://www.instagram.com/doop.ca/reel/DfkEsqZiv0f/", alt: "Sacoche portée en bandoulière, faite d'un sac à chaussures norda", alt_en: "Crossbody bag made from a norda shoe bag" }
   ]
 };
 /* ==================================== */
@@ -432,23 +445,54 @@ const store = {
   set(k,v){ try { localStorage.setItem("doop_" + k, JSON.stringify(v)); } catch(e){} }
 };
 
+/* ---------- langue (FR / EN) ---------- */
+const UI = {
+  fr: { file: "fichier_", free: "patron gratuit", status: "statut : disponible", get: "&gt; recevoir ce patron", forp: "patron : ",
+        soon: "pdf bientôt", errMail: "> erreur : vérifie ton adresse courriel.", errBox: "> erreur : coche la case pour accepter mes courriels.",
+        errSend: "> erreur : l'envoi n'a pas marché, réessaie.", sending: "envoi…", cont: "continuer" },
+  en: { file: "file_", free: "free pattern", status: "status: available", get: "&gt; get this pattern", forp: "pattern: ",
+        soon: "pdf soon", errMail: "> error: check your email address.", errBox: "> error: tick the box to accept my emails.",
+        errSend: "> error: sending failed, please try again.", sending: "sending…", cont: "continue" }
+};
+let LANG = (() => {
+  const h = location.hash.slice(1); if (h === "en" || h === "fr") return h;
+  const saved = store.get("lang"); if (saved === "en" || saved === "fr") return saved;
+  return /^fr/i.test(navigator.language || "") ? "fr" : "en";
+})();
+const t = k => UI[LANG][k];
+/* texte dynamique : un <span class="tx"> qui garde les deux versions */
+const tx = (fr, en) => `<span class="tx" data-fr="${esc(fr)}" data-en-tx="${esc(en)}">${esc(LANG === "en" ? en : fr)}</span>`;
+document.querySelectorAll("[data-en]").forEach(el => { el.dataset.fr = el.innerHTML; });
+function setLang(l){
+  LANG = l; store.set("lang", l);
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-en]").forEach(el => { el.innerHTML = l === "en" ? el.dataset.en : el.dataset.fr; });
+  document.querySelectorAll(".tx").forEach(el => { el.textContent = l === "en" ? el.dataset.enTx : el.dataset.fr; });
+  document.querySelectorAll("[data-alt-en]").forEach(el => { el.alt = l === "en" ? el.dataset.altEn : el.dataset.altFr; });
+  document.querySelectorAll(".open-gate").forEach(b => { b.innerHTML = t("get"); });
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+  document.querySelectorAll(".ig-link").forEach(a => a.href = igUrl);
+  if ($("s3").classList.contains("on")) show(3);
+}
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
 document.querySelectorAll(".ig-link").forEach(a => a.href = igUrl);
 $("sheets").innerHTML = CONFIG.patterns.map(P => `<article class="sheet dots">
   <i class="d tl" style="background:var(--lime)"></i><i class="d tr" style="background:var(--lime)"></i>
   <div class="in">
-    <div class="kicker"><b>fichier_${esc(P.code)} / patron gratuit</b><span>statut : disponible</span></div>
+    <div class="kicker"><b>${tx("fichier_" + P.code + " / patron gratuit", "file_" + P.code + " / free pattern")}</b><span>${tx("statut : disponible", "status: available")}</span></div>
     <h2>${esc(P.name)}</h2>
-    <table class="tbl">${P.data.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</table>
+    <table class="tbl">${P.data.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${tx(r[2], r[3] || r[2])}</td></tr>`).join("")}</table>
     <div class="out">
       <div class="lab">aperçu<br>output</div>
-      <div class="pics${P.photos.length === 1 ? " one" : ""}">${P.photos.map((ph, i) => `<figure><img src="${esc(ph[0])}" alt="${esc(ph[2])}" loading="lazy"><figcaption><span>DP-${esc(P.code)}${String.fromCharCode(65 + i)}</span><span>${esc(ph[1])}</span></figcaption></figure>`).join("")}</div>
+      <div class="pics${P.photos.length === 1 ? " one" : ""}">${P.photos.map((ph, i) => `<figure><img src="${esc(ph[0])}" alt="${esc(LANG === "en" ? ph[4] : ph[3])}" data-alt-fr="${esc(ph[3])}" data-alt-en="${esc(ph[4])}" loading="lazy"><figcaption><span>DP-${esc(P.code)}${String.fromCharCode(65 + i)}</span>${tx(ph[1], ph[2])}</figcaption></figure>`).join("")}</div>
     </div>
   </div>
-  <div class="msg"><span>message :</span><p>${esc(P.desc)}</p><button class="btn open-gate" type="button" data-name="${esc(P.name)}">&gt; recevoir ce patron</button></div>
+  <div class="msg"><span>message :</span><p>${tx(P.desc, P.desc_en || P.desc)}</p><button class="btn open-gate" type="button" data-name="${esc(P.name)}">${t("get")}</button></div>
 </article>`).join("");
 $("agrid").innerHTML = CONFIG.archives.map(a => `<a class="obj" href="${esc(a.url)}" target="_blank" rel="noopener">
-  <div class="ph"><img src="${esc(a.img)}" alt="${esc(a.alt)}" loading="lazy"></div>
-  <h3>${esc(a.title)}</h3><div class="meta"><span>${esc(a.code)}</span><span>${esc(a.date)}</span></div></a>`).join("");
+  <div class="ph"><img src="${esc(a.img)}" alt="${esc(LANG === "en" ? a.alt_en : a.alt)}" data-alt-fr="${esc(a.alt)}" data-alt-en="${esc(a.alt_en || a.alt)}" loading="lazy"></div>
+  <h3>${tx(a.title, a.title_en || a.title)}</h3><div class="meta"><span>${esc(a.code)}</span><span>${esc(a.date)}</span></div></a>`).join("");
 /* hors de Netlify (aperçu local ou sur claude.ai), le formulaire reste en mode démo */
 const LIVE = CONFIG.formEndpoint === "netlify" && /^https?:$/.test(location.protocol) && !/claude\.ai|claudeusercontent|localhost|127\.0\.0\.1/.test(location.hostname);
 $("demo").hidden = LIVE;
@@ -457,7 +501,7 @@ $("demo").hidden = LIVE;
 const gate = $("acces"); let lastFocus = null;
 function openGate(name){
   lastFocus = document.activeElement;
-  $("forp").textContent = name ? "patron : " + name : "";
+  $("forp").textContent = name ? t("forp") + name : "";
   gate.classList.add("on"); document.body.style.overflow = "hidden";
   setTimeout(() => (gate.querySelector(".step.on input, .step.on a, .step.on button") || $("close")).focus(), 60);
 }
@@ -528,22 +572,24 @@ function show(n){
   if (n === 3) {
     $("dls").innerHTML = CONFIG.patterns.map(P => P.file
       ? `<a class="btn lime" href="${esc(P.file)}" target="_blank" rel="noopener"><span>${esc(P.name)} · pdf</span><span>↓</span></a>`
-      : `<span class="btn line" aria-disabled="true"><span>${esc(P.name)} · pdf bientôt</span><span>…</span></span>`).join("");
+      : `<span class="btn line" aria-disabled="true"><span>${esc(P.name)} · ${t("soon")}</span><span>…</span></span>`).join("");
   }
 }
+setLang(LANG);
 const st = store.get("steps") || {};
 show(st.email && st.followed ? 3 : st.email ? 2 : 1);
 
 $("s1").addEventListener("submit", async e => {
   e.preventDefault();
   const email = $("email").value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $("err1").textContent = "> erreur : vérifie ton adresse courriel."; return; }
-  if (!$("consent").checked) { $("err1").textContent = "> erreur : coche la case pour accepter mes courriels."; return; }
-  $("err1").textContent = ""; $("s1btn").disabled = true; $("s1btn").firstElementChild.textContent = "envoi…";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $("err1").textContent = t("errMail"); return; }
+  if (!$("consent").checked) { $("err1").textContent = t("errBox"); return; }
+  $("err1").textContent = ""; $("s1btn").disabled = true; $("s1btn").firstElementChild.textContent = t("sending");
   try {
     if (LIVE) {
       $("f-patrons").value = CONFIG.patterns.map(x => x.name).join(", ");
       $("f-date").value = new Date().toLocaleString("fr-CA");
+      $("f-lang").value = LANG;
       const body = new URLSearchParams(new FormData($("s1"))).toString();
       const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
       if (!r.ok) throw new Error("envoi " + r.status);
@@ -551,9 +597,9 @@ $("s1").addEventListener("submit", async e => {
     const s = store.get("steps") || {}; s.email = true; store.set("steps", s);
     show(2); $("follow").focus();
   } catch (err) {
-    $("err1").textContent = "> erreur : l'envoi n'a pas marché, réessaie.";
+    $("err1").textContent = t("errSend");
   } finally {
-    $("s1btn").disabled = false; $("s1btn").firstElementChild.textContent = "continuer";
+    $("s1btn").disabled = false; $("s1btn").firstElementChild.textContent = t("cont");
   }
 });
 $("follow").addEventListener("click", () => setTimeout(() => { $("followed").disabled = false; }, 1500));
