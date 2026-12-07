@@ -280,12 +280,16 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
     <button class="x" id="close" aria-label="Fermer">×</button>
     <p class="forp" id="forp"></p>
     <div class="prog"><i id="p1"></i><i id="p2"></i><i id="p3"></i></div>
-    <form class="step" id="s1" novalidate>
+    <form class="step" id="s1" name="inscription" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <input type="hidden" name="form-name" value="inscription">
+      <p hidden><label>Ne pas remplir : <input name="bot-field"></label></p>
+      <input type="hidden" name="patrons" id="f-patrons">
+      <input type="hidden" name="date" id="f-date">
       <h3 id="gT">&gt; étape 1 / 2</h3>
       <p class="sub">Entre ton courriel pour débloquer les deux patrons et être prévenu·e des prochains.</p>
       <label for="email">courriel / email</label>
-      <input type="email" id="email" autocomplete="email" placeholder="toi@exemple.com" required>
-      <label class="chk"><input type="checkbox" id="consent"> J'accepte de recevoir des courriels de DOOP studio (nouveaux patrons, tutos). Je peux me désabonner à tout moment.</label>
+      <input type="email" id="email" name="email" autocomplete="email" placeholder="toi@exemple.com" required>
+      <label class="chk"><input type="checkbox" id="consent" name="consentement" value="oui"> J'accepte de recevoir des courriels de DOOP studio (nouveaux patrons, tutos). Je peux me désabonner à tout moment.</label>
       <button class="btn lime" type="submit" id="s1btn"><span>continuer</span><span>→</span></button>
       <p class="err" id="err1" role="alert"></p>
     </form>
@@ -375,7 +379,8 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
 const CONFIG = {
   instagram: "doop.ca",
   /* Lien du formulaire qui reçoit les courriels (Formspree, Google Apps Script…). Vide = mode démo. */
-  formEndpoint: "",
+  /* "netlify" = les courriels arrivent dans Netlify (Forms). Vide = mode démo. */
+  formEndpoint: "netlify",
   patterns: [
     {
       code: "001",
@@ -441,7 +446,9 @@ $("sheets").innerHTML = CONFIG.patterns.map(P => `<article class="sheet dots">
 $("agrid").innerHTML = CONFIG.archives.map(a => `<a class="obj" href="${esc(a.url)}" target="_blank" rel="noopener">
   <div class="ph"><img src="${esc(a.img)}" alt="${esc(a.alt)}" loading="lazy"></div>
   <h3>${esc(a.title)}</h3><div class="meta"><span>${esc(a.code)}</span><span>${esc(a.date)}</span></div></a>`).join("");
-$("demo").hidden = !!CONFIG.formEndpoint;
+/* hors de Netlify (aperçu local ou sur claude.ai), le formulaire reste en mode démo */
+const LIVE = CONFIG.formEndpoint === "netlify" && /^https?:$/.test(location.protocol) && !/claude\.ai|claudeusercontent|localhost|127\.0\.0\.1/.test(location.hostname);
+$("demo").hidden = LIVE;
 
 /* fenêtre d'accès */
 const gate = $("acces"); let lastFocus = null;
@@ -531,13 +538,12 @@ $("s1").addEventListener("submit", async e => {
   if (!$("consent").checked) { $("err1").textContent = "> erreur : coche la case pour accepter mes courriels."; return; }
   $("err1").textContent = ""; $("s1btn").disabled = true; $("s1btn").firstElementChild.textContent = "envoi…";
   try {
-    if (CONFIG.formEndpoint) {
-      const fd = new FormData();
-      fd.append("email", email);
-      fd.append("consentement", "oui");
-      fd.append("patrons", CONFIG.patterns.map(x => x.name).join(", "));
-      fd.append("date", new Date().toLocaleString("fr-CA"));
-      await fetch(CONFIG.formEndpoint, { method: "POST", body: fd, mode: "no-cors" });
+    if (LIVE) {
+      $("f-patrons").value = CONFIG.patterns.map(x => x.name).join(", ");
+      $("f-date").value = new Date().toLocaleString("fr-CA");
+      const body = new URLSearchParams(new FormData($("s1"))).toString();
+      const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body });
+      if (!r.ok) throw new Error("envoi " + r.status);
     }
     const s = store.get("steps") || {}; s.email = true; store.set("steps", s);
     show(2); $("follow").focus();
