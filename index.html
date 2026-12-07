@@ -103,9 +103,12 @@ html:not(.ready) .hero *,html:not(.ready) .hero{animation-play-state:paused!impo
 .mtop a{text-decoration:none;flex:none}}
 </style>
 <style>
-.lang{position:fixed;top:14px;right:14px;z-index:7;display:flex;background:#1d1e19d9;backdrop-filter:blur(6px);border-radius:999px;padding:3px;font:500 12px/1 "DM Mono",monospace}
-.lang button{border:0;background:transparent;color:#fff;font:inherit;min-width:40px;min-height:34px;border-radius:999px;cursor:pointer;text-transform:uppercase}
-.lang button[aria-pressed="true"]{background:var(--lime);color:var(--ink)}
+/* bouton de langue : brut, carré, comme une étiquette de patron */
+.lang{position:fixed;top:14px;right:14px;z-index:7;display:flex;background:var(--paper);border:1.5px solid var(--ink);font:500 12px/1 "DM Mono",monospace;box-shadow:3px 3px 0 var(--ink)}
+.lang button{border:0;background:transparent;color:var(--ink);font:inherit;min-width:44px;min-height:34px;border-radius:0;cursor:pointer;text-transform:uppercase;letter-spacing:.06em}
+.lang button+button{border-left:1.5px solid var(--ink)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--lime)}
+.lang button[aria-pressed="false"]:hover{background:var(--lime)}
 @media(max-width:900px){.lang{top:6px;right:8px}.mtop{padding-right:104px}}
 </style>
 <div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
@@ -404,13 +407,14 @@ const CONFIG = {
         ["versions", "sizes", "sacs de 20, 25 et 30 L", "20, 25 and 30 L bags"],
         ["matière", "material", "sac de course recyclé", "recycled race bag"],
         ["inclus", "included", "patron + instructions de montage", "pattern + sewing instructions"],
-        ["langue", "language", "français", "French (English coming soon)"],
+        ["langue", "language", "français", "English"],
         ["prix", "price", "gratuit", "free"]
       ],
       /* [image, légende FR, légende EN, texte alternatif FR, texte alternatif EN] */
       photos: [["img/ig/trousse.webp", "roulée", "rolled", "Deux trousses roulées cousues dans des sacs UTMB, fermées par une sangle à boucle", "Two roll-up kits sewn from UTMB bags, closed with a buckle strap"],
                ["img/ig/trousse2.webp", "ouverte", "open", "Trousse ouverte avec la pochette porte-dossard en fenêtre et une poche filet remplie de ravito", "Open kit with the bib pocket as a window and a mesh pocket full of race food"]],
-      file: "files/trousse-race-bag-instructions.pdf"   /* lien du PDF */
+      file: "files/trousse-race-bag-instructions.pdf",   /* lien du PDF */
+      file_en: "files/trousse-race-bag-instructions-en.pdf",
     },
     {
       code: "002",
@@ -571,7 +575,7 @@ function show(n){
   ["p1","p2","p3"].forEach((s,i) => $(s).classList.toggle("on", i < n));
   if (n === 3) {
     $("dls").innerHTML = CONFIG.patterns.map(P => P.file
-      ? `<a class="btn lime" href="${esc(P.file)}" target="_blank" rel="noopener"><span>${esc(P.name)} · pdf</span><span>↓</span></a>`
+      ? `<a class="btn lime" href="${esc(LANG === "en" && P.file_en ? P.file_en : P.file)}" target="_blank" rel="noopener"><span>${esc(P.name)} · pdf${LANG === "en" && P.file_en ? " (EN)" : ""}</span><span>↓</span></a>`
       : `<span class="btn line" aria-disabled="true"><span>${esc(P.name)} · ${t("soon")}</span><span>…</span></span>`).join("");
   }
 }
