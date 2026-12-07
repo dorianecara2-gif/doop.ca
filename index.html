@@ -419,6 +419,7 @@ const CONFIG = {
                ["img/ig/trousse2.webp", "ouverte", "open", "Trousse ouverte avec la pochette porte-dossard en fenêtre et une poche filet remplie de ravito", "Open kit with the bib pocket as a window and a mesh pocket full of race food"]],
       file: "files/trousse-race-bag-instructions.pdf",   /* lien du PDF */
       file_en: "files/trousse-race-bag-instructions-en.pdf",
+      file_en_a4: "files/trousse-race-bag-instructions-en-a4.pdf",
       /* patron à imprimer : une version par taille de sac et par format de papier */
       printable: {
         sizes: ["20", "25", "30"], defaultSize: "30",
@@ -642,9 +643,13 @@ function show(n){
   ["s1","s2","s3"].forEach((s,i) => $(s).classList.toggle("on", i === n - 1));
   ["p1","p2","p3"].forEach((s,i) => $(s).classList.toggle("on", i < n));
   if (n === 3) {
-    $("dls").innerHTML = CONFIG.patterns.map(P => P.file
-      ? `<a class="btn lime" href="${esc(LANG === "en" && P.file_en ? P.file_en : P.file)}" target="_blank" rel="noopener"><span>${esc(P.name)} · ${LANG === "en" ? "instructions pdf" : "instructions pdf"}${LANG === "en" && P.file_en ? " (EN)" : ""}</span><span>↓</span></a>`
-      : `<span class="btn line" aria-disabled="true"><span>${esc(P.name)} · ${t("soon")}</span><span>…</span></span>`).join("")
+    const dl = (href, label) => `<a class="btn lime" href="${esc(href)}" target="_blank" rel="noopener"><span>${esc(label)}</span><span>↓</span></a>`;
+    $("dls").innerHTML = CONFIG.patterns.map(P => {
+      if (!P.file) return `<span class="btn line" aria-disabled="true"><span>${esc(P.name)} · ${t("soon")}</span><span>…</span></span>`;
+      if (LANG === "en" && P.file_en)
+        return dl(P.file_en, P.name + " · instructions pdf (Letter)") + (P.file_en_a4 ? dl(P.file_en_a4, P.name + " · instructions pdf (A4)") : "");
+      return dl(P.file, P.name + " · instructions pdf");
+    }).join("")
       + CONFIG.patterns.map((P, i) => P.printable ? printableBlock(P, i) : "").join("");
     document.querySelectorAll(".pr").forEach(box => {
       const P = CONFIG.patterns[+box.dataset.i], a = box.querySelector("a.btn");
