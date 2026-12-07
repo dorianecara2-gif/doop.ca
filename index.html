@@ -420,6 +420,11 @@ const CONFIG = {
       file: "files/trousse-race-bag-instructions.pdf",   /* lien du PDF */
       file_en: "files/trousse-race-bag-instructions-en.pdf",
       file_en_a4: "files/trousse-race-bag-instructions-en-a4.pdf",
+      /* livret d'instructions : une version par langue et par format de papier */
+      instructions: {
+        fr: { lettre: "files/trousse-race-bag-instructions.pdf" },
+        en: { lettre: "files/trousse-race-bag-instructions-en.pdf", A4: "files/trousse-race-bag-instructions-en-a4.pdf" }
+      },
       /* patron à imprimer : une version par taille de sac et par format de papier */
       printable: {
         sizes: ["20", "25", "30"], defaultSize: "30",
@@ -627,6 +632,18 @@ if (document.documentElement.classList.contains("anim")) {
 
 
 
+function instrBlock(P, i){
+  const en = LANG === "en";
+  const names = { fr: "Français", en: "English" };
+  return `<div class="pr ins" data-i="${i}">
+    <p class="pr-t">${esc(P.name)} · ${en ? "instructions booklet" : "livret d'instructions"}</p>
+    <div class="pr-row">
+      <label>${en ? "language" : "langue"}<select class="ins-lang">${Object.keys(P.instructions).map(l => `<option value="${l}"${l === LANG ? " selected" : ""}>${names[l] || l}</option>`).join("")}</select></label>
+      <label>${en ? "paper" : "papier"}<select class="ins-fmt"></select></label>
+    </div>
+    <a class="btn lime" href="#" target="_blank" rel="noopener"><span>${en ? "download the instructions" : "télécharger les instructions"}</span><span>↓</span></a>
+  </div>`;
+}
 function printableBlock(P, i){
   const en = LANG === "en", pr = P.printable;
   return `<div class="pr" data-i="${i}">
@@ -644,14 +661,26 @@ function show(n){
   ["p1","p2","p3"].forEach((s,i) => $(s).classList.toggle("on", i < n));
   if (n === 3) {
     const dl = (href, label) => `<a class="btn lime" href="${esc(href)}" target="_blank" rel="noopener"><span>${esc(label)}</span><span>↓</span></a>`;
-    $("dls").innerHTML = CONFIG.patterns.map(P => {
-      if (!P.file) return `<span class="btn line" aria-disabled="true"><span>${esc(P.name)} · ${t("soon")}</span><span>…</span></span>`;
-      if (LANG === "en" && P.file_en)
-        return dl(P.file_en, P.name + " · instructions pdf (Letter)") + (P.file_en_a4 ? dl(P.file_en_a4, P.name + " · instructions pdf (A4)") : "");
-      return dl(P.file, P.name + " · instructions pdf");
-    }).join("")
-      + CONFIG.patterns.map((P, i) => P.printable ? printableBlock(P, i) : "").join("");
-    document.querySelectorAll(".pr").forEach(box => {
+    $("dls").innerHTML =
+      CONFIG.patterns.map((P, i) => (P.instructions ? instrBlock(P, i) : "") + (P.printable ? printableBlock(P, i) : "")).join("")
+      + CONFIG.patterns.map(P => {
+        if (P.instructions) return "";
+        if (!P.file) return `<span class="btn line" aria-disabled="true"><span>${esc(P.name)} · ${t("soon")}</span><span>…</span></span>`;
+        return dl(P.file, P.name + " · instructions pdf");
+      }).join("");
+    document.querySelectorAll(".ins").forEach(box => {
+      const P = CONFIG.patterns[+box.dataset.i], a = box.querySelector("a.btn");
+      const sl = box.querySelector(".ins-lang"), sf = box.querySelector(".ins-fmt");
+      const en = LANG === "en";
+      const fill = () => {
+        const keep = sf.value;
+        sf.innerHTML = Object.keys(P.instructions[sl.value]).map(f => `<option value="${esc(f)}">${esc(f === "lettre" ? (en ? "Letter" : "Lettre") : f)}</option>`).join("");
+        if ([...sf.options].some(o => o.value === keep)) sf.value = keep;
+        a.href = P.instructions[sl.value][sf.value];
+      };
+      sl.addEventListener("change", fill); sf.addEventListener("change", fill); fill();
+    });
+    document.querySelectorAll(".pr:not(.ins)").forEach(box => {
       const P = CONFIG.patterns[+box.dataset.i], a = box.querySelector("a.btn");
       const upd = () => { a.href = P.printable.path.replace("{size}", box.querySelector(".pr-size").value).replace("{format}", box.querySelector(".pr-fmt").value); };
       box.querySelectorAll("select").forEach(sel => sel.addEventListener("change", upd)); upd();
