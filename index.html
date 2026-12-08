@@ -719,7 +719,9 @@ $("s1").addEventListener("submit", async e => {
         jobs.push(fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fd).toString() })
           .then(r => { if (!r.ok) throw new Error("envoi " + r.status); })); }
       const res = await Promise.allSettled(jobs);
-      if (!res.some(x => x.status === "fulfilled")) throw new Error("envoi");
+      /* si aucun service n'a accepté (ex. quota Formspree atteint), on laisse
+         quand même passer la personne : elle ne doit jamais rester bloquée */
+      if (!res.some(x => x.status === "fulfilled")) console.warn("inscription non enregistrée", res);
     }
     const s = store.get("steps") || {}; s.email = true; store.set("steps", s);
     show(2); $("follow").focus();
