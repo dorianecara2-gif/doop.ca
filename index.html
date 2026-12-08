@@ -398,11 +398,11 @@ const CONFIG = {
      - un lien Formspree (https://formspree.io/f/xxxxxxx) : pour GitHub Pages
      - "netlify" : Netlify Forms (seulement si le site est hébergé sur Netlify)
      - vide : mode démo, rien n'est enregistré */
-  formEndpoint: "https://formspree.io/f/mnpvnjjv",
+  formEndpoint: "", /* ancien : https://formspree.io/f/mnpvnjjv (quota atteint) */
   /* Google Sheet : colle ici l'URL de l'application Web Apps Script
      (https://script.google.com/macros/s/…/exec). Si les deux sont remplis,
      le courriel part dans la Sheet ET chez Formspree. */
-  sheetEndpoint: "",
+  sheetEndpoint: "https://script.google.com/macros/s/AKfycbzWMf70mJR14ZNdTdL1iJf0L5E_abiQuebJwwr2uvmvfV2xrBTowZRZrow78zjnmX6cGw/exec",
   patterns: [
     {
       code: "001",
