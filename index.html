@@ -399,6 +399,10 @@ const CONFIG = {
      - "netlify" : Netlify Forms (seulement si le site est hébergé sur Netlify)
      - vide : mode démo, rien n'est enregistré */
   formEndpoint: "https://formspree.io/f/mnpvnjjv",
+  /* Google Sheet : colle ici l'URL de l'application Web Apps Script
+     (https://script.google.com/macros/s/…/exec). Si les deux sont remplis,
+     le courriel part dans la Sheet ET chez Formspree. */
+  sheetEndpoint: "",
   patterns: [
     {
       code: "001",
@@ -560,7 +564,8 @@ $("agrid").innerHTML = CONFIG.archives.map(a => `<a class="obj" href="${esc(a.ur
 const ONLINE = /^https?:$/.test(location.protocol) && !/claude\.ai|claudeusercontent|localhost|127\.0\.0\.1/.test(location.hostname);
 const NETLIFY = CONFIG.formEndpoint === "netlify" && /netlify\.app$/.test(location.hostname);
 const FORMSPREE = /^https:\/\/formspree\.io\//.test(CONFIG.formEndpoint);
-const LIVE = ONLINE && (NETLIFY || FORMSPREE);
+const SHEET = /^https:\/\/script\.google\.com\/macros\//.test(CONFIG.sheetEndpoint || "");
+const LIVE = ONLINE && (NETLIFY || FORMSPREE || SHEET);
 $("demo").hidden = LIVE;
 
 /* fenêtre d'accès */
@@ -704,14 +709,17 @@ $("s1").addEventListener("submit", async e => {
       $("f-date").value = new Date().toLocaleString("fr-CA");
       $("f-lang").value = LANG;
       const fd = new FormData($("s1"));
-      let r;
-      if (FORMSPREE) {
-        fd.delete("form-name"); fd.delete("bot-field");
-        r = await fetch(CONFIG.formEndpoint, { method: "POST", headers: { Accept: "application/json" }, body: fd });
-      } else {
-        r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fd).toString() });
-      }
-      if (!r.ok) throw new Error("envoi " + r.status);
+      if (fd.get("bot-field")) throw new Error("bot");
+      fd.delete("form-name"); fd.delete("bot-field");
+      const jobs = [];
+      if (SHEET) jobs.push(fetch(CONFIG.sheetEndpoint, { method: "POST", mode: "no-cors", body: new URLSearchParams(fd) }));
+      if (FORMSPREE) jobs.push(fetch(CONFIG.formEndpoint, { method: "POST", headers: { Accept: "application/json" }, body: fd })
+        .then(r => { if (!r.ok) throw new Error("envoi " + r.status); }));
+      if (NETLIFY) { fd.set("form-name", "inscription");
+        jobs.push(fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(fd).toString() })
+          .then(r => { if (!r.ok) throw new Error("envoi " + r.status); })); }
+      const res = await Promise.allSettled(jobs);
+      if (!res.some(x => x.status === "fulfilled")) throw new Error("envoi");
     }
     const s = store.get("steps") || {}; s.email = true; store.set("steps", s);
     show(2); $("follow").focus();
